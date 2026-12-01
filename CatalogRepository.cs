@@ -11,7 +11,7 @@ public static class CatalogRepository
 {
     public static List<CatalogItem> LoadItems()
     {
-        var path = GetDataPath();
+        var path = GetDataFilePath();
 
         if (!File.Exists(path))
         {
@@ -57,7 +57,7 @@ public static class CatalogRepository
 
     public static void SaveItems(List<CatalogItem> items)
     {
-        var path = GetDataPath();
+        var path = GetDataFilePath();
         var directory = Path.GetDirectoryName(path);
 
         if (!string.IsNullOrWhiteSpace(directory) && !Directory.Exists(directory))
@@ -72,27 +72,31 @@ public static class CatalogRepository
         File.WriteAllText(path, content + (items.Count > 0 ? Environment.NewLine : string.Empty), Encoding.UTF8);
     }
 
-    private static string GetDataPath()
+    public static string GetDataFilePath() => GetDataFilePath(AppContext.BaseDirectory);
+
+    public static string GetDataFilePath(string applicationBaseDirectory)
     {
-        var current = AppContext.BaseDirectory;
+        var current = new DirectoryInfo(applicationBaseDirectory);
+        string? copiedDataFile = null;
 
-        while (!string.IsNullOrEmpty(current))
+        while (current is not null)
         {
-            var candidate = Path.Combine(current, "dane", "pozycje.txt");
-            if (File.Exists(candidate))
+            var projectFile = Path.Combine(current.FullName, "katalog.csproj");
+            var sourceDataFile = Path.Combine(current.FullName, "dane", "pozycje.txt");
+            if (File.Exists(projectFile))
             {
-                return candidate;
+                return sourceDataFile;
             }
 
-            var parent = Directory.GetParent(current);
-            if (parent is null)
+            var candidate = Path.Combine(current.FullName, "dane", "pozycje.txt");
+            if (copiedDataFile is null && File.Exists(candidate))
             {
-                break;
+                copiedDataFile = candidate;
             }
 
-            current = parent.FullName;
+            current = current.Parent;
         }
 
-        return Path.Combine(AppContext.BaseDirectory, "dane", "pozycje.txt");
+        return copiedDataFile ?? Path.Combine(applicationBaseDirectory, "dane", "pozycje.txt");
     }
 }

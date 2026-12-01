@@ -2,13 +2,23 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="katalog.ItemListView">
     <Border Padding="20">
-        <Grid RowDefinitions="Auto,*">
+        <Grid RowDefinitions="Auto,Auto,*">
             <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
                 <TextBlock Text="Katalog" FontSize="28" FontWeight="Bold" VerticalAlignment="Center"/>
                 <Button Grid.Column="1" Content="Dodaj" Width="110" Click="AddButton_Click"/>
             </Grid>
 
-            <ScrollViewer Grid.Row="1">
+            <StackPanel Grid.Row="1"
+                        Orientation="Horizontal"
+                        Spacing="10"
+                        Margin="0,0,0,12">
+                <Button Content="Policz" Click="CountButton_Click"/>
+                <TextBlock x:Name="CountText"
+                           VerticalAlignment="Center"
+                           Text="Kliknij, aby policzyć pozycje w pliku." />
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="2">
                 <StackPanel x:Name="ItemListPanel" Spacing="8"/>
             </ScrollViewer>
         </Grid>

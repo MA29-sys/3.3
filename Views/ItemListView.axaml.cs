@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -52,5 +53,22 @@ public partial class ItemListView : UserControl
     private void AddButton_Click(object? sender, RoutedEventArgs e)
     {
         AddItemRequested?.Invoke();
+    }
+
+    private void CountButton_Click(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var lines = File.ReadAllLines(CatalogRepository.GetDataFilePath());
+            CountText.Text = $"Pozycji w pliku: {lines.Length}";
+        }
+        catch (IOException exception)
+        {
+            CountText.Text = $"Nie udało się odczytać pliku: {exception.Message}";
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            CountText.Text = $"Brak dostępu do pliku: {exception.Message}";
+        }
     }
 }
